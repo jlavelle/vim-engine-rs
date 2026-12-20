@@ -722,10 +722,8 @@ impl<H: Host> VimEngine<H> {
         }
         let last = to;
         if inclusive {
-            to = Pos::new(
-                to.row,
-                (to.col + 1).min(char_len(&self.core.lines()[to.row])),
-            );
+            let line = &self.core.lines()[to.row];
+            to.col = next_col(line, to.col).min(char_len(line));
         }
         self.core.inclusive_empty = inclusive && from == to;
         self.core.last_on_line_end = ((inclusive && to == last) || end_over_fold).then_some(to);

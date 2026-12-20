@@ -794,3 +794,26 @@ fn delete_on_an_empty_command_line_leaves_it() {
     keys(&mut e, ":<Del>x");
     assert_eq!(e.core.text(), "bc");
 }
+
+#[test]
+fn inclusive_motions_keep_composing_marks_with_their_base() {
+    let name = "Cafe\u{301}\u{327}";
+    for op in ["C", "D", "c$", "d$"] {
+        let mut e = editor(name);
+        keys(&mut e, op);
+        assert_eq!(e.core.text(), "", "{op}");
+        assert_eq!(e.read_register('"').unwrap().text, name, "{op}");
+    }
+    let mut e = editor("cafe\u{301}! after");
+    keys(&mut e, "yfe");
+    assert_eq!(e.read_register('"').unwrap().text, "cafe\u{301}");
+    keys(&mut e, "dfe");
+    assert_eq!(e.core.text(), "! after");
+}
+
+#[test]
+fn repeating_a_change_to_end_preserves_exactly_one_composing_mark() {
+    let mut e = editor("5");
+    keys(&mut e, "0CCafe\u{301}<Esc>0.");
+    assert_eq!(e.core.text(), "Cafe\u{301}");
+}
